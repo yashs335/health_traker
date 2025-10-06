@@ -8,9 +8,13 @@ class HeartRateBloc {
   final BehaviorSubject<int> _heartRate = BehaviorSubject.seeded(0);
   BehaviorSubject<int> get heartRate => _heartRate;
 
+  final BehaviorSubject<bool> _isLoading = BehaviorSubject.seeded(false);
+  BehaviorSubject<bool> get isLoading => _isLoading;
+
   // Fetch heart rate data from Health Connect
   Future<void> fetchHeartRate() async {
     try {
+      _isLoading.add(true);
       final types = [HealthDataType.HEART_RATE];
       final permissions = [HealthDataAccess.READ];
 
@@ -22,6 +26,7 @@ class HeartRateBloc {
       if (!authorized) {
         _heartRate.add(0);
         print("Health Connect authorization denied");
+        _isLoading.add(false);
         return;
       }
 
@@ -34,12 +39,17 @@ class HeartRateBloc {
 
       if (heartData.isNotEmpty) {
         _heartRate.add(int.parse(heartData.last.value?.toString() ?? '0'));
+        _isLoading.add(false);
       } else {
         _heartRate.add(0);
+        _isLoading.add(false);
       }
+      _isLoading.add(false);
     } catch (e) {
       print("Error fetching heart rate: $e");
       _heartRate.add(0);
+    } finally {
+      _isLoading.add(false);
     }
   }
 

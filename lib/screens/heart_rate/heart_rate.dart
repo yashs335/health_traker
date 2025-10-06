@@ -35,10 +35,7 @@ class _HeartRateState extends State<HeartRate> {
     if (!granted) {
       print("Activity recognition permission denied");
     }
-
     await _bloc.fetchHeartRate();
-
-    setState(() {});
   }
 
   @override
@@ -51,68 +48,80 @@ class _HeartRateState extends State<HeartRate> {
   Widget build(BuildContext context) {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.5,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const SizedBox(height: 30),
-            // Heart Rate
-            const Text(
-              'Heart Rate',
-              style: TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            StreamBuilder<int>(
-              stream: _bloc.heartRate,
-              builder: (context, snapshot) {
-                int hr = snapshot.data ?? 0;
-                return Text(
-                  hr > 0 ? '$hr bpm' : '0 bpm',
-                  style: const TextStyle(
+      child: StreamBuilder(
+        stream: _bloc.isLoading,
+        builder: (context, isLoadingSnapshot) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const SizedBox(height: 30),
+                // Heart Rate
+                const Text(
+                  'Heart Rate',
+                  style: TextStyle(
                     fontSize: 40,
-                    color: ResColors.textColor,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: 30),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40),
-              child: InkWell(
-                onTap: () => _bloc.fetchHeartRate(),
-                child: Container(
-                  height: MediaQuery.of(context).size.height * 0.09,
-                  decoration: BoxDecoration(
-                    color: ResColors.backgroundColor,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.5),
-                        spreadRadius: 5,
-                        blurRadius: 7,
-                        offset: Offset(0, 3), // changes position of shadow
+                ),
+                isLoadingSnapshot.data ?? false
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: ResColors.textColor,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : StreamBuilder<int>(
+                        stream: _bloc.heartRate,
+                        builder: (context, snapshot) {
+                          int hr = snapshot.data ?? 0;
+                          return Text(
+                            hr > 0 ? '$hr bpm' : '0 bpm',
+                            style: const TextStyle(
+                              fontSize: 40,
+                              color: ResColors.textColor,
+                            ),
+                          );
+                        },
                       ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      'Check Heart Rate',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: ResColors.textColor,
-                        fontWeight: FontWeight.bold,
+                const SizedBox(height: 30),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 40),
+                  child: InkWell(
+                    onTap: () => _bloc.fetchHeartRate(),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.09,
+                      decoration: BoxDecoration(
+                        color: ResColors.backgroundColor,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.5),
+                            spreadRadius: 5,
+                            blurRadius: 7,
+                            offset: Offset(0, 3), // changes position of shadow
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Check Heart Rate',
+                          style: TextStyle(
+                            fontSize: 30,
+                            color: ResColors.textColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
